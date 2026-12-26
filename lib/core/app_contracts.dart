@@ -128,8 +128,6 @@ abstract interface class DiaryRepository {
 
   Future<void> deleteSealedPage(String pageId);
 
-  Future<List<OpenedPage>> openPages(String circleId);
-
   Stream<List<ReminderPreference>> watchReminders();
 
   Future<void> saveReminders(List<ReminderPreference> reminders);
@@ -151,4 +149,6 @@ abstract interface class MeetingService {
   Future<void> setHolding(String circleId, bool isHolding);
 
   Future<void> complete(String circleId);
+
+  Future<OpenedPage?> revealNext(String circleId);
 }

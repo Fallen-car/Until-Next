@@ -37,12 +37,14 @@ verified.
 App uses `DiaryRepository`, `PageSecurity` and `MeetingService` for profile,
 circles, pages, meetings and reminders. It passes a draft to `sealPage` once,
 then discards the draft. It cannot query sealed page plaintext or edit a sealed
-page.
+page. Page plaintext is returned only by `MeetingService.revealNext`, after
+the service has accepted a completed meeting.
 
 ## Integration
 
 The transport's `FrameReceived` bytes are untrusted until Security verifies
 them. Security's verified message result is the only input to meeting,
-transfer and page state changes. `MeetingService` owns the 7-second hold and
-meeting completion state; App only drives the hold gesture. Failures must
-propagate to UI or logs, not become successful empty results.
+transfer and page state changes. `MeetingService` owns the 7-second hold,
+quorum and meeting completion state; App only drives the hold gesture and
+requests one page at a time after completion. Failures must propagate to UI or
+logs, not become successful empty results.
