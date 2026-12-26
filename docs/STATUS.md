@@ -17,6 +17,7 @@ also require macOS and Xcode.
   `design/`.
 - Generated the Android and iOS Flutter project and resolved the initial
   platform dependencies.
+- Created isolated Git worktrees for Bluetooth, Security, App, QA and Reviewer.
 - Identified `vsss-rs` 5.4.0 as a Shamir candidate: the project maintainer
   disclosed external-audit findings and a signed fix commit, released in 5.4.0.
   The audit report itself is not public, so this is a candidate, not a security
@@ -24,10 +25,9 @@ also require macOS and Xcode.
 
 ## In progress
 
-- BLE transport implementation, based on a plugin that exposes both central
-  and peripheral roles. No transport has been tested on a phone yet.
-- Agreeing the Dart transport and security interfaces before feature work
-  proceeds in parallel.
+- Implementing BLE transport with `bluetooth_low_energy` 6.2.1, which exposes
+  central and peripheral roles. It has not been tested on a phone yet.
+- Feature work is assigned on the isolated branches listed in `PLAN.md`.
 
 ## Blocked
 
@@ -36,12 +36,11 @@ also require macOS and Xcode.
 - Android builds: Flutter reports Android SDK license status as unknown.
 - iOS builds and signing: require macOS/Xcode; no signing credentials will be
   created or changed.
-- Feature branches and parallel agents: this directory was not a Git
-  repository when work began. No branches or agents have been created yet.
+- Real-device tests remain pending; no phone is connected to this machine.
 
 ## Next
 
-1. Establish the BLE spike in a Git worktree using the central/peripheral API.
+1. Complete and analyze the software BLE spike.
 2. Run it on at least three real phones (Android and iPhone), with Bluetooth on
    and internet unavailable; record discovery, message exchange, relay and
    interrupted-transfer results.
@@ -56,3 +55,8 @@ also require macOS and Xcode.
 - The public `vsss-rs` audit report and auditor identity were not available for
   review; only the maintainer's disclosed findings and remediation are
   verifiable from public sources.
+- The installed Flutter SDK is 3.41.6; Android SDK licenses are not accepted.
+- The selected `sodium` 3.x binding uses the now-discontinued `sodium_libs`
+  companion package to bundle libsodium on the installed Dart SDK. Treat this
+  as a release blocker unless its binary provenance and maintenance posture
+  are independently resolved.
