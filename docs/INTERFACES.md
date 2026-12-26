@@ -1,7 +1,9 @@
 # Shared interfaces
 
-These are the lead's initial contracts for Bluetooth, Security and App. Keep
-the transport layer independent of page content and cryptographic keys.
+These are the lead's initial contracts for Bluetooth, Security and App. The
+shared Dart types live in `lib/core/transport_contract.dart` and
+`lib/core/app_contracts.dart`. Keep the transport layer independent of page
+content and cryptographic keys.
 
 ## Bluetooth
 
@@ -25,16 +27,22 @@ private keys or Shamir shares. Use libsodium for cryptographic operations and
 the pinned Shamir candidate recorded in `DECISIONS.md`; do not implement
 cryptographic primitives.
 
+Security implements `DiaryRepository` and `PageSecurity` from
+`lib/core/app_contracts.dart`. Persist only sealed page payloads before opening.
+Opening is exposed as a repository operation after the meeting quorum is
+verified.
+
 ## App
 
-App uses typed repository/use-case operations for profile, circles, pages,
-meetings and reminders. It passes a draft to the page vault once, then discards
-the draft. It cannot query sealed page plaintext or edit a sealed page.
+App uses `DiaryRepository`, `PageSecurity` and `MeetingService` for profile,
+circles, pages, meetings and reminders. It passes a draft to `sealPage` once,
+then discards the draft. It cannot query sealed page plaintext or edit a sealed
+page.
 
 ## Integration
 
 The transport's `FrameReceived` bytes are untrusted until Security verifies
 them. Security's verified message result is the only input to meeting,
-transfer and page state changes. Agree concrete security-service method
-signatures before parallel feature work; failures must propagate to UI or logs,
-not become successful empty results.
+transfer and page state changes. `MeetingService` owns the 7-second hold and
+meeting completion state; App only drives the hold gesture. Failures must
+propagate to UI or logs, not become successful empty results.

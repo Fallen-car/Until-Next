@@ -5,10 +5,7 @@ sealed class TransportEvent {
 }
 
 final class PeerDiscovered extends TransportEvent {
-  const PeerDiscovered({
-    required this.transportId,
-    required this.rssi,
-  });
+  const PeerDiscovered({required this.transportId, required this.rssi});
 
   final String transportId;
   final int rssi;
@@ -27,10 +24,7 @@ final class PeerDisconnected extends TransportEvent {
 }
 
 final class FrameReceived extends TransportEvent {
-  const FrameReceived({
-    required this.linkId,
-    required this.bytes,
-  });
+  const FrameReceived({required this.linkId, required this.bytes});
 
   final String linkId;
   final Uint8List bytes;
