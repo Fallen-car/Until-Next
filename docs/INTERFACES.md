@@ -40,10 +40,17 @@ then discards the draft. It cannot query sealed page plaintext or edit a sealed
 page. Page plaintext is returned only by `MeetingService.revealNext`, after
 the service has accepted a completed meeting.
 
-Security provides `Future<AppDependencies> createAppDependencies()` from
-`lib/security/bootstrap.dart`. The lead wires that factory into `lib/main.dart`
-after integrating the feature branches; App builds an injectable
-`UntilNextApp(dependencies: ...)` for production and widget tests.
+QR invite payloads come from `DiaryRepository.createInvite`; joining consumes
+that opaque payload. Encrypted backup import/export is provided by
+`BackupService` and requires a user-entered passphrase.
+
+Security provides
+`Future<AppDependencies> createAppDependencies({required BleTransport transport})`
+from `lib/security/bootstrap.dart`. The lead wires that factory into
+`lib/main.dart` after integrating the feature branches; App builds an
+injectable `UntilNextApp(dependencies: ...)` for production and widget tests.
+`AppDependencies` deliberately does not expose `BleTransport`; Security alone
+coordinates authenticated envelopes over the transport.
 
 ## Integration
 
