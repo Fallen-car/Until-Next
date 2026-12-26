@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'transport_contract.dart';
+
 enum CircleKind { friend, couple, group }
 
 enum ReminderKind {
@@ -151,4 +153,18 @@ abstract interface class MeetingService {
   Future<void> complete(String circleId);
 
   Future<OpenedPage?> revealNext(String circleId);
+}
+
+final class AppDependencies {
+  const AppDependencies({
+    required this.diary,
+    required this.pageSecurity,
+    required this.meeting,
+    required this.transport,
+  });
+
+  final DiaryRepository diary;
+  final PageSecurity pageSecurity;
+  final MeetingService meeting;
+  final BleTransport transport;
 }

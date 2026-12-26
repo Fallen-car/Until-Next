@@ -40,6 +40,11 @@ then discards the draft. It cannot query sealed page plaintext or edit a sealed
 page. Page plaintext is returned only by `MeetingService.revealNext`, after
 the service has accepted a completed meeting.
 
+Security provides `Future<AppDependencies> createAppDependencies()` from
+`lib/security/bootstrap.dart`. The lead wires that factory into `lib/main.dart`
+after integrating the feature branches; App builds an injectable
+`UntilNextApp(dependencies: ...)` for production and widget tests.
+
 ## Integration
 
 The transport's `FrameReceived` bytes are untrusted until Security verifies
