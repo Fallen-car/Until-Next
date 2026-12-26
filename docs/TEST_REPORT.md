@@ -1,7 +1,7 @@
 # QA traceability and test report
 
-**Worktree:** `feature/qa`  
-**Evidence snapshot:** 2026-12-26, isolated QA worktree  
+**Worktree:** `feature/qa`
+**Evidence snapshot:** 2026-12-26, isolated QA worktree
 **Scope:** SRS in `docs/SRS.md` (cross-checked against the root software
 requirements file), shared interfaces in `docs/INTERFACES.md`, and the checked-in
 Flutter/platform code. This report describes this worktree only; no result from
