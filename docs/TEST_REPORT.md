@@ -41,7 +41,7 @@ fakes/contracts would not establish product acceptance.
 | SRS-1, scope | With Wi-Fi/mobile data disabled, create and use a circle; inspect app/platform permissions and exercise all supported flows. | Core diary and meeting flows work offline; no account/server dependency, remote unlock, chat, sync, web, or desktop product flow is exposed. | **NOT IMPLEMENTED; NOT RUN.** `lib/main.dart` is a placeholder. No product flows exist to exercise. |
 | SRS-2, circles | Create Friend, Couple, and Group circles. Verify Friend = 2 members/2 required; Couple = 2/2; Group opens with strictly more than half, including a 255-member boundary if supported. Add more than one circle for the same profile. | The listed membership/opening rules are enforced and one user can belong to multiple circles. | **NOT IMPLEMENTED; NOT RUN.** `CircleSummary` is only a data contract; no circle behavior exists. |
 | FR1 | Save a profile with a name and with/without a photo; restart the app and inspect local data and network activity. | Name/photo persist on-device only; no profile data is sent remotely. | **NOT IMPLEMENTED; NOT RUN.** No profile UI or repository implementation. |
-| FR2 | On two nearby phones, scan the other phone’s QR invite and inspect the resulting circle membership and identity-key exchange. Repeat with an invalid/expired invite. | A valid in-person QR invite joins the intended circle and exchanges identity keys; invalid invites do not join. | **NOT IMPLEMENTED; BLOCKED; NOT RUN.** No QR flow or pairing implementation. The inspected `DiaryRepository` lacks the revised `createInvite(String circleId)` contract; reconcile the lead-owned interface before integration. |
+| FR2 | On two nearby phones, scan the other phone’s QR invite and inspect the resulting circle membership and identity-key exchange. Repeat with an invalid/expired invite. | A valid in-person QR invite joins the intended circle and exchanges identity keys; invalid invites do not join. | **NOT IMPLEMENTED; BLOCKED; NOT RUN.** The merged contract now includes `DiaryRepository.createInvite(String circleId)`, but no QR flow, repository implementation, pairing, or key exchange exists. |
 | FR3 | In a five-member group, attempt to add a sixth member with two, then three, existing required members present. | Addition is rejected below quorum and accepted only after the group opening rule is met. | **NOT IMPLEMENTED; NOT RUN.** No group-meeting or membership flow. |
 | FR4 | As one member, leave and block a circle while other members are absent; then inspect that member’s circle list and attempt future access. | Either action completes without others’ approval and the member cannot continue using the departed/blocked circle. | **NOT IMPLEMENTED; NOT RUN.** Repository signatures exist, but no implementation or UI. |
 | FR5 | Submit text of 2,000 characters and one photo, then 2,001 characters and two photos. | The 2,000-character/one-photo page is accepted; excess text or an additional photo is rejected or prevented. | **NOT IMPLEMENTED; NOT RUN.** No page composer or validation. |
@@ -79,7 +79,7 @@ fakes/contracts would not establish product acceptance.
 | PLAT-3: discovery performance | Run 100 peer-discovery trials in the mixed-device matrix and calculate successful discoveries under 10 seconds. | At least 95 of 100 attempts discover within 10 seconds. | **NOT IMPLEMENTED; BLOCKED; NOT RUN.** Requires BLE implementation and real Android/iPhone devices. |
 | PLAT-4: transfer performance | Transfer 10 pages with photos between peers; time from transfer start to verified completion over repeated trials. | All 10 pages with photos arrive intact within 60 seconds. | **NOT IMPLEMENTED; BLOCKED; NOT RUN.** No transfer implementation or physical BLE devices. |
 | PLAT-5: encrypted storage | Seal a page and inspect database files, journals, exports, and backups without app keys. | On-phone database and sealed page data are encrypted; no plaintext page is recoverable from storage before opening. | **NOT IMPLEMENTED; NOT RUN.** No database or storage implementation. |
-| BACKUP-1: encrypted export/restore | Export with a passphrase; attempt restore with the correct and incorrect passphrases; compare restored profile/history/key shares. | Export is encrypted; correct passphrase restores the backed-up state; incorrect passphrase is rejected without exposing data. | **NOT IMPLEMENTED; NOT RUN.** The inspected contracts have no `BackupService`; the revised lead contract calls for encrypted export/restore methods on `BackupService` in `AppDependencies`. |
+| BACKUP-1: encrypted export/restore | Export with a passphrase; attempt restore with the correct and incorrect passphrases; compare restored profile/history/key shares. | Export is encrypted; correct passphrase restores the backed-up state; incorrect passphrase is rejected without exposing data. | **NOT IMPLEMENTED; NOT RUN.** The merged contract now declares `BackupService` and includes it in `AppDependencies`; no service implementation or restore behavior exists. |
 | BACKUP-2: lost-member recovery | In a pair, remove one member’s phone/share and attempt opening; repeat in a group with exactly quorum shares remaining. | Pair pages requiring the missing share are unrecoverable; a group can still open if enough valid shares remain. | **NOT IMPLEMENTED; NOT RUN.** No backup, key-share, or recovery implementation. |
 
 ### SRS acceptance list and open questions
@@ -103,7 +103,7 @@ Commands were run from the QA worktree root:
 | --- | --- |
 | `flutter --version` | Flutter 3.41.6 stable; Dart 3.11.4. |
 | `flutter analyze` | **PASS**, “No issues found!” (2.6s) on the unchanged checkout. This is static analysis only, not SRS acceptance. |
-| `flutter test` | **NOT RUN / BLOCKED**, exit 1: `Test directory "test" not found.` No pre-existing automated tests were deleted or relaxed. |
+| `flutter test` (initial baseline) | **NOT RUN**, exit 1: `Test directory "test" not found.` No pre-existing automated tests were deleted or relaxed. |
 | `flutter devices` | Windows desktop, Chrome, and Edge only; no Android or iPhone device connected. |
 | `flutter doctor -v` | Android SDK 36.1.0 is installed, but Android license status is unknown. Windows host; no macOS/Xcode/iOS signing toolchain. |
 | Android release build | **NOT RUN / BLOCKED** until Android SDK licenses are accepted and the native app is ready. Do not treat Android scaffolding as a passing build. |
@@ -112,16 +112,26 @@ Commands were run from the QA worktree root:
 
 ## Contract/integration note
 
-The lead’s revised contract is the integration target: `DiaryRepository` creates
-an opaque QR invite via `createInvite(String circleId)`; `BackupService` owns
-encrypted export/restore and is included in `AppDependencies`; App uses
-`MeetingService` for meeting operations and does not receive `BleTransport`;
-Security bootstrap accepts the lead-wired transport as
-`createAppDependencies({required BleTransport transport})`. At the snapshot
-reviewed for this report, `docs/INTERFACES.md` and `lib/core/app_contracts.dart`
-still showed the earlier interface shape. Those lead-owned files were not
-changed by QA. Reconcile them before integrating feature branches, then rerun
-contract/analyze/tests on the integrated checkout.
+The updated lead contract was merged from `main` as `46b9f0b` after the QA
+artifacts were committed. It now specifies `DiaryRepository.createInvite` for
+opaque QR payloads, `BackupService` for encrypted export/restore in
+`AppDependencies`, and `MeetingService` for meeting operations. App dependencies
+do not expose `BleTransport`; `docs/INTERFACES.md` specifies
+`createAppDependencies({required BleTransport transport})` so the lead can
+wire the transport adapter into Security. QA did not edit lead-owned
+`lib/core/` files. The Security bootstrap implementation and lead wiring are
+not present in this checkout yet.
+
+## Post-merge validation
+
+After merging `main` at `46b9f0b`, on the resulting QA branch:
+
+| Check | Result |
+| --- | --- |
+| `dart format --output=none --set-exit-if-changed lib\core\app_contracts.dart lib\core\transport_contract.dart` | **PASS**, 2 files checked, 0 changed. No Dart acceptance test was added. |
+| `flutter analyze` | **PASS**, “No issues found!” |
+| `flutter test` | **NOT RUN**, exit 1: `test` contains no files matching `_test.dart`. `test/acceptance/README.md` is a manual runbook, not an executable test. |
+| `git diff --check` | **PASS**. |
 
 ## Integration retest checklist
 
