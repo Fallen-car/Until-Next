@@ -18,10 +18,18 @@ also require macOS and Xcode.
 - Generated the Android and iOS Flutter project and resolved the initial
   platform dependencies.
 - Created isolated Git worktrees for Bluetooth, Security, App, QA and Reviewer.
-- Identified `vsss-rs` 5.4.0 as a Shamir candidate: the project maintainer
-  disclosed external-audit findings and a signed fix commit, released in 5.4.0.
-  The audit report itself is not public, so this is a candidate, not a security
-  sign-off.
+- Completed review of the mandatory Security dependency gate; it failed.
+  `vsss-rs` 5.4.0 is
+  blocked: its audit report, auditor identity/qualifications, exact scope and
+  independent evidence of fixes in this release are not publicly inspectable.
+  The library documents identifiers 1–255, but that does not satisfy the
+  separate-audit requirement. Security core implementation has not started.
+- Reviewed the locked `sodium` 3.4.0 / `sodium_libs` 3.3.0 provenance and SDK
+  posture. Pub.dev marks `sodium_libs` discontinued; its declared SDK floors
+  include the installed SDK, but that alone does not establish a safe current
+  native build. Sodium 4.0.0 supports Dart 3.11 by declaration and removes the
+  companion-package requirement; a compatible version and real platform
+  builds still need validation before release.
 
 ## In progress
 
@@ -37,6 +45,10 @@ also require macOS and Xcode.
 - iOS builds and signing: require macOS/Xcode; no signing credentials will be
   created or changed.
 - Real-device tests remain pending; no phone is connected to this machine.
+- Security core: stop until a credible public independent audit of the exact
+  Shamir implementation/version is available, with named/qualified auditor,
+  explicit scope and independently traceable fixes. Do not substitute an
+  unaudited library or write custom cryptography.
 
 ## Next
 
@@ -44,19 +56,19 @@ also require macOS and Xcode.
 2. Run it on at least three real phones (Android and iPhone), with Bluetooth on
    and internet unavailable; record discovery, message exchange, relay and
    interrupted-transfer results.
-3. Stop for human review of the real-device results before proceeding to the
-   security core.
+3. Stop for human review of the real-device results.
+4. Keep Security core blocked until the audit evidence listed in
+   `DECISIONS.md` satisfies the mandatory gate.
 
 ## Known limits
 
 - App features, installable builds, and SRS acceptance tests are not yet
   complete.
 - Simulator/emulator results cannot establish mixed-device BLE reliability.
-- The public `vsss-rs` audit report and auditor identity were not available for
-  review; only the maintainer's disclosed findings and remediation are
-  verifiable from public sources.
+- The public `vsss-rs` audit report, auditor identity/qualifications, exact
+  audit scope and independent fix verification were not available. See
+  `DECISIONS.md`; the candidate fails the mandatory gate.
 - The installed Flutter SDK is 3.41.6; Android SDK licenses are not accepted.
-- The selected `sodium` 3.x binding uses the now-discontinued `sodium_libs`
-  companion package to bundle libsodium on the installed Dart SDK. Treat this
-  as a release blocker unless its binary provenance and maintenance posture
-  are independently resolved.
+- The locked `sodium_libs` 3.3.0 meets declared SDK floors but is discontinued
+  and outdated; compatibility by version constraints is not a release safety
+  validation. See `DECISIONS.md` for replacement and provenance evidence.
